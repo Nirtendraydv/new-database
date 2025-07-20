@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button"
 import { services as initialServices, type Service } from "@/lib/data"
 import { PlusCircle, MoreHorizontal } from "lucide-react"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -165,20 +165,37 @@ function ServiceRow({ service, onEdit, onDelete }: { service: Service, onEdit: (
 }
 
 export default function ServicesPage() {
-  const [services, setServices] = useState<Service[]>(initialServices);
+  const [services, setServices] = useState<Service[]>([]);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
 
+  useEffect(() => {
+    const storedServices = localStorage.getItem('services');
+    if (storedServices) {
+      setServices(JSON.parse(storedServices));
+    } else {
+      setServices(initialServices);
+    }
+  }, []);
+
+  const updateServices = (newServices: Service[]) => {
+    setServices(newServices);
+    localStorage.setItem('services', JSON.stringify(newServices));
+  };
+
   const handleAddService = (service: Service) => {
-    setServices(prev => [...prev, service]);
+    const newServices = [...services, service];
+    updateServices(newServices);
     setAddDialogOpen(false);
   }
 
   const handleEditService = (updatedService: Service) => {
-    setServices(prev => prev.map(s => s.id === updatedService.id ? updatedService : s));
+    const newServices = services.map(s => s.id === updatedService.id ? updatedService : s);
+    updateServices(newServices);
   }
 
   const handleDeleteService = (id: string) => {
-    setServices(prev => prev.filter(s => s.id !== id));
+    const newServices = services.filter(s => s.id !== id);
+    updateServices(newServices);
   }
   
   return (

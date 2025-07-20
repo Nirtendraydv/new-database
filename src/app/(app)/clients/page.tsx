@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button"
 import { clients as initialClients, type Client } from "@/lib/data"
 import { PlusCircle, MoreHorizontal } from "lucide-react"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -198,20 +198,37 @@ function ClientRow({ client, onEdit, onDelete }: { client: Client, onEdit: (clie
 }
 
 export default function ClientsPage() {
-  const [clients, setClients] = useState<Client[]>(initialClients);
+  const [clients, setClients] = useState<Client[]>([]);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
 
+  useEffect(() => {
+    const storedClients = localStorage.getItem('clients');
+    if (storedClients) {
+      setClients(JSON.parse(storedClients));
+    } else {
+      setClients(initialClients);
+    }
+  }, []);
+
+  const updateClients = (newClients: Client[]) => {
+    setClients(newClients);
+    localStorage.setItem('clients', JSON.stringify(newClients));
+  }
+
   const handleAddClient = (client: Client) => {
-    setClients(prev => [...prev, client]);
+    const newClients = [...clients, client];
+    updateClients(newClients);
     setAddDialogOpen(false);
   }
 
   const handleEditClient = (updatedClient: Client) => {
-    setClients(prev => prev.map(c => c.id === updatedClient.id ? updatedClient : c));
+    const newClients = clients.map(c => c.id === updatedClient.id ? updatedClient : c);
+    updateClients(newClients);
   }
 
   const handleDeleteClient = (id: string) => {
-    setClients(prev => prev.filter(c => c.id !== id));
+    const newClients = clients.filter(c => c.id !== id);
+    updateClients(newClients);
   }
 
   return (

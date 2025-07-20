@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button"
 import { businesses as initialBusinesses, type Business } from "@/lib/data"
 import { PlusCircle, MoreHorizontal } from "lucide-react"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -191,20 +191,37 @@ function BusinessRow({ business, onEdit, onDelete }: { business: Business, onEdi
 }
 
 export default function BusinessesPage() {
-  const [businesses, setBusinesses] = useState<Business[]>(initialBusinesses);
+  const [businesses, setBusinesses] = useState<Business[]>([]);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
 
+  useEffect(() => {
+    const storedBusinesses = localStorage.getItem('businesses');
+    if (storedBusinesses) {
+      setBusinesses(JSON.parse(storedBusinesses));
+    } else {
+      setBusinesses(initialBusinesses);
+    }
+  }, []);
+
+  const updateBusinesses = (newBusinesses: Business[]) => {
+    setBusinesses(newBusinesses);
+    localStorage.setItem('businesses', JSON.stringify(newBusinesses));
+  }
+
   const handleAddBusiness = (business: Business) => {
-    setBusinesses(prev => [...prev, business]);
+    const newBusinesses = [...businesses, business];
+    updateBusinesses(newBusinesses);
     setAddDialogOpen(false);
   }
 
   const handleEditBusiness = (updatedBusiness: Business) => {
-    setBusinesses(prev => prev.map(b => b.id === updatedBusiness.id ? updatedBusiness : b));
+    const newBusinesses = businesses.map(b => b.id === updatedBusiness.id ? updatedBusiness : b);
+    updateBusinesses(newBusinesses);
   }
 
   const handleDeleteBusiness = (id: string) => {
-    setBusinesses(prev => prev.filter(b => b.id !== id));
+    const newBusinesses = businesses.filter(b => b.id !== id);
+    updateBusinesses(newBusinesses);
   }
   
   return (
