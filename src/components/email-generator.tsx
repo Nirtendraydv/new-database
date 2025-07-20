@@ -39,6 +39,7 @@ import { Textarea } from './ui/textarea';
 
 const formSchema = z.object({
   serviceId: z.string().min(1, 'Please select a service.'),
+  emailStyle: z.enum(['Standard', 'Modern Minimalist', 'Bold and Graphic', 'Personal Letter']),
   targetAudience: z.string().min(3, 'Please describe the target audience.'),
   specialOffer: z.string().optional(),
 });
@@ -65,6 +66,7 @@ export function EmailGenerator() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       serviceId: '',
+      emailStyle: 'Modern Minimalist',
       targetAudience: 'Existing customers',
       specialOffer: '',
     },
@@ -90,6 +92,7 @@ export function EmailGenerator() {
         },
         targetAudience: values.targetAudience,
         specialOffer: values.specialOffer,
+        emailStyle: values.emailStyle,
       });
       setResult(email);
     } catch (error) {
@@ -117,34 +120,59 @@ export function EmailGenerator() {
       <CardHeader>
         <CardTitle>Promotional Email Generator</CardTitle>
         <CardDescription>
-          Create a marketing email for a specific service.
+          Create an attractive marketing email for a specific service and style.
         </CardDescription>
       </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <CardContent className="space-y-4">
-             <FormField
-                control={form.control}
-                name="serviceId"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Service to Promote</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={services.length === 0}>
-                        <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select a service" />
-                        </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                            {services.map(service => (
-                                <SelectItem key={service.id} value={service.id}>{service.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    <FormMessage />
-                    </FormItem>
-                )}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                 <FormField
+                    control={form.control}
+                    name="serviceId"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Service to Promote</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={services.length === 0}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a service" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {services.map(service => (
+                                    <SelectItem key={service.id} value={service.id}>{service.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                    control={form.control}
+                    name="emailStyle"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Email Style</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a style" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="Standard">Standard</SelectItem>
+                                <SelectItem value="Modern Minimalist">Modern Minimalist</SelectItem>
+                                <SelectItem value="Bold and Graphic">Bold & Graphic</SelectItem>
+                                <SelectItem value="Personal Letter">Personal Letter</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
                 />
+            </div>
             <FormField
               control={form.control}
               name="targetAudience"
@@ -191,7 +219,7 @@ export function EmailGenerator() {
                 <div className='space-y-2'>
                     <p className="text-sm font-medium text-muted-foreground">Body</p>
                     <div 
-                        className="prose prose-sm dark:prose-invert rounded-md border bg-background p-4"
+                        className="prose-sm max-w-none dark:prose-invert rounded-md border bg-background p-4"
                         dangerouslySetInnerHTML={{ __html: result.body }} 
                     />
                 </div>
