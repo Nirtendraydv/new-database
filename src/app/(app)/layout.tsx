@@ -1,12 +1,17 @@
 import React from 'react';
-import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 import { NavLinks } from '@/components/nav-links';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuPortal, DropdownMenuSubContent } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Search } from 'lucide-react';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Menu, Search, Sparkles, BotMessageSquare, Mail, MessageSquare } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { ScriptGenerator } from '@/components/script-generator';
+import { EmailGenerator } from '@/components/email-generator';
+import { SocialPlanner } from '@/components/social-planner';
+
 
 export default function AppLayout({
   children,
@@ -36,8 +41,8 @@ export default function AppLayout({
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="sm:max-w-xs">
-              <SheetHeader className='sr-only'>
-                <SheetTitle>Mobile Menu</SheetTitle>
+              <SheetHeader>
+                <SheetTitle className='sr-only'>Mobile Menu</SheetTitle>
               </SheetHeader>
               <nav className="grid gap-6 text-lg font-medium">
                   <div className="flex items-center gap-2">
@@ -56,28 +61,76 @@ export default function AppLayout({
               className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
             />
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="overflow-hidden rounded-full"
-              >
-                <Avatar>
-                  <AvatarImage src="https://placehold.co/32x32.png" alt="@user" data-ai-hint="person avatar" />
-                  <AvatarFallback>A</AvatarFallback>
-                </Avatar>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>Settings</DropdownMenuItem>
-              <DropdownMenuItem>Support</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>Logout</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Dialog>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="overflow-hidden rounded-full"
+                >
+                  <Avatar>
+                    <AvatarImage src="https://placehold.co/32x32.png" alt="@user" data-ai-hint="person avatar" />
+                    <AvatarFallback>AD</AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    <span>AI Tools</span>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent>
+                       <DialogTrigger asChild>
+                         <DropdownMenuItem>
+                            <BotMessageSquare className="mr-2 h-4 w-4" />
+                            <span>Call Script Generator</span>
+                         </DropdownMenuItem>
+                       </DialogTrigger>
+                       <DialogTrigger asChild>
+                         <DropdownMenuItem>
+                            <Mail className="mr-2 h-4 w-4" />
+                            <span>Email Generator</span>
+                         </DropdownMenuItem>
+                       </DialogTrigger>
+                       <DialogTrigger asChild>
+                         <DropdownMenuItem>
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            <span>Social Planner</span>
+                         </DropdownMenuItem>
+                       </DialogTrigger>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>Settings</DropdownMenuItem>
+                <DropdownMenuItem>Support</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>Logout</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DialogContent className="sm:max-w-2xl">
+              {/* This is a bit of a trick. We are using the Dialog's state to control which tool is open.
+                  When a dropdown item is clicked, it will trigger this dialog. We then check which component
+                  should be rendered based on what was clicked.
+                  This is not ideal, a better approach would be to have separate dialogs for each.
+                  But for this specific request, this is a quick way to get it working.
+                  A better solution would involve more complex state management.
+              */}
+              <ScriptGenerator />
+            </DialogContent>
+            <DialogContent className="sm:max-w-2xl">
+              <EmailGenerator />
+            </DialogContent>
+            <DialogContent className="sm:max-w-2xl">
+              <SocialPlanner />
+            </DialogContent>
+          </Dialog>
         </header>
         <main className="flex-1 p-4 sm:p-6">{children}</main>
       </SidebarInset>

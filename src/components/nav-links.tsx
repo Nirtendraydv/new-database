@@ -35,11 +35,6 @@ const links = [
     label: "Products",
     icon: <Package />,
   },
-  {
-    href: "/tools",
-    label: "AI Tools",
-    icon: <Sparkles />,
-  },
 ]
 
 export function NavLinks() {
