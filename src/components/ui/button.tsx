@@ -42,6 +42,14 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
+
+    if (variant === "default" && !className?.includes("bg-")) {
+        className = cn(
+            "bg-gradient-to-r from-primary to-accent text-primary-foreground hover:from-primary/90 hover:to-accent/90",
+            className
+        )
+    }
+
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
