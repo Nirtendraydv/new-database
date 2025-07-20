@@ -5,7 +5,8 @@ export type Business = {
   id: string;
   name: string;
   category: string;
-  contact: string;
+  email: string;
+  phone: string;
   created_at: string;
   website: string;
   status: 'Active' | 'Inactive';
@@ -32,8 +33,3 @@ export type Service = {
   category: string;
   duration: string;
 };
-
-// Mock data is removed as we are now using Supabase.
-export const businesses: Business[] = [];
-export const clients: Client[] = [];
-export const services: Service[] = [];

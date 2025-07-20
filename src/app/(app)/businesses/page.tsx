@@ -52,7 +52,8 @@ import { useToast } from "@/hooks/use-toast";
 function BusinessForm({ business, onSave, onCancel }: { business?: Business, onSave: (business: Omit<Business, 'id' | 'created_at'>) => void, onCancel: () => void }) {
   const [name, setName] = useState(business?.name || '');
   const [category, setCategory] = useState(business?.category || '');
-  const [contact, setContact] = useState(business?.contact || '');
+  const [email, setEmail] = useState(business?.email || '');
+  const [phone, setPhone] = useState(business?.phone || '');
   const [website, setWebsite] = useState(business?.website || '');
   const [status, setStatus] = useState(business?.status || 'Active');
   const [description, setDescription] = useState(business?.description || '');
@@ -62,7 +63,8 @@ function BusinessForm({ business, onSave, onCancel }: { business?: Business, onS
     const newBusiness = {
       name,
       category,
-      contact,
+      email,
+      phone,
       website,
       status: status as Business['status'],
       description,
@@ -86,10 +88,16 @@ function BusinessForm({ business, onSave, onCancel }: { business?: Business, onS
           <Input id="category" value={category} onChange={(e) => setCategory(e.target.value)} className="col-span-3" required />
         </div>
         <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="contact" className="text-right">
-            Contact
+          <Label htmlFor="email" className="text-right">
+            Email
           </Label>
-          <Input id="contact" type="email" value={contact} onChange={(e) => setContact(e.target.value)} className="col-span-3" required />
+          <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="col-span-3" required />
+        </div>
+        <div className="grid grid-cols-4 items-center gap-4">
+          <Label htmlFor="phone" className="text-right">
+            Phone
+          </Label>
+          <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="col-span-3" />
         </div>
         <div className="grid grid-cols-4 items-center gap-4">
           <Label htmlFor="website" className="text-right">
@@ -155,6 +163,8 @@ function BusinessRow({ business, onEdit, onDelete }: { business: Business, onEdi
       <TableCell>
         <Badge variant="outline">{business.category}</Badge>
       </TableCell>
+       <TableCell>{business.email}</TableCell>
+       <TableCell>{business.phone}</TableCell>
       <TableCell>
         <Badge variant={business.status === 'Active' ? 'default' : 'secondary'}>
             {business.status}
@@ -287,6 +297,8 @@ export default function BusinessesPage() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Category</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Phone</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Joined Date</TableHead>
                 <TableHead>

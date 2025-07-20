@@ -101,7 +101,7 @@ export default function DashboardPage() {
               <TableRow>
                 <TableHead>Business</TableHead>
                 <TableHead>Category</TableHead>
-                <TableHead>Contact</TableHead>
+                <TableHead>Email</TableHead>
                 <TableHead>Joined Date</TableHead>
               </TableRow>
             </TableHeader>
@@ -114,7 +114,7 @@ export default function DashboardPage() {
                   <TableCell>
                     <Badge variant="outline">{business.category}</Badge>
                   </TableCell>
-                  <TableCell>{business.contact}</TableCell>
+                  <TableCell>{business.email}</TableCell>
                   <TableCell>{new Date(business.created_at).toLocaleDateString()}</TableCell>
                 </TableRow>
               ))}
