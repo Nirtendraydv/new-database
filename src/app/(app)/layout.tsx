@@ -19,7 +19,7 @@ export default function AppLayout({
         <SidebarHeader className="border-b">
           <div className="flex items-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-6 text-primary"><path d="M2 7h20v10H2zM5 2v20M19 2v20"/></svg>
-            <h1 className="text-xl font-semibold">accordDIRECTORY</h1>
+            <h1 className="text-xl font-semibold">ACCORD</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -39,7 +39,7 @@ export default function AppLayout({
               <nav className="grid gap-6 text-lg font-medium">
                   <div className="flex items-center gap-2">
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-6 text-primary"><path d="M2 7h20v10H2zM5 2v20M19 2v20"/></svg>
-                      <h1 className="text-xl font-semibold">accordDIRECTORY</h1>
+                      <h1 className="text-xl font-semibold">ACCORD</h1>
                   </div>
                   <NavLinks />
               </nav>
@@ -62,7 +62,7 @@ export default function AppLayout({
               >
                 <Avatar>
                   <AvatarImage src="https://placehold.co/32x32.png" alt="@user" data-ai-hint="person avatar" />
-                  <AvatarFallback>AD</AvatarFallback>
+                  <AvatarFallback>A</AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>

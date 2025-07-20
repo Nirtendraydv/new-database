@@ -157,7 +157,7 @@ export function ScriptGenerator() {
                         <FormItem>
                         <FormLabel>Your Business Name</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g., accordDIRECTORY Solutions" {...field} />
+                            <Input placeholder="e.g., ACCORD Solutions" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -170,7 +170,7 @@ export function ScriptGenerator() {
                 render={({ field }) => (
                     <FormItem>
                     <FormLabel>Brand Voice</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValuechange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select a tone" />
