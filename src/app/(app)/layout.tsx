@@ -50,7 +50,7 @@ export default function AppLayout({
             <Input
               type="search"
               placeholder="Search..."
-              className="w-full rounded-lg bg-card pl-8 md:w-[200px] lg:w-[320px]"
+              className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
             />
           </div>
           <DropdownMenu>
@@ -61,7 +61,7 @@ export default function AppLayout({
                 className="overflow-hidden rounded-full"
               >
                 <Avatar>
-                  <AvatarImage src="https://placehold.co/32x32.png" alt="@user" />
+                  <AvatarImage src="https://placehold.co/32x32.png" alt="@user" data-ai-hint="person avatar" />
                   <AvatarFallback>BH</AvatarFallback>
                 </Avatar>
               </Button>
