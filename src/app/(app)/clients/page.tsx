@@ -32,6 +32,15 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Badge } from "@/components/ui/badge"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -48,6 +57,10 @@ function ClientForm({ client, onSave, onCancel }: { client?: Client, onSave: (cl
   const [name, setName] = useState(client?.name || '');
   const [email, setEmail] = useState(client?.email || '');
   const [phone, setPhone] = useState(client?.phone || '');
+  const [status, setStatus] = useState(client?.status || 'Neutral');
+  const [notes, setNotes] = useState(client?.notes || '');
+  const [requirements, setRequirements] = useState(client?.requirements || '');
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,6 +69,9 @@ function ClientForm({ client, onSave, onCancel }: { client?: Client, onSave: (cl
       name,
       email,
       phone,
+      status: status as Client['status'],
+      notes,
+      requirements,
     };
     onSave(newClient);
   };
@@ -81,6 +97,33 @@ function ClientForm({ client, onSave, onCancel }: { client?: Client, onSave: (cl
           </Label>
           <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="col-span-3" required />
         </div>
+        <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="status" className="text-right">
+                Status
+            </Label>
+            <Select value={status} onValueChange={setStatus}>
+                <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Interested">Interested</SelectItem>
+                    <SelectItem value="Not Interested">Not Interested</SelectItem>
+                    <SelectItem value="Neutral">Neutral</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+         <div className="grid grid-cols-4 items-start gap-4">
+          <Label htmlFor="requirements" className="text-right pt-2">
+            Requirements
+          </Label>
+          <Textarea id="requirements" value={requirements} onChange={(e) => setRequirements(e.target.value)} className="col-span-3" />
+        </div>
+        <div className="grid grid-cols-4 items-start gap-4">
+          <Label htmlFor="notes" className="text-right pt-2">
+            Notes
+          </Label>
+          <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} className="col-span-3" />
+        </div>
       </div>
       <DialogFooter>
         <DialogClose asChild>
@@ -98,6 +141,13 @@ function ClientRow({ client, onEdit, onDelete }: { client: Client, onEdit: (clie
       <TableCell className="font-medium">{client.name}</TableCell>
       <TableCell>{client.email}</TableCell>
       <TableCell>{client.phone}</TableCell>
+       <TableCell>
+        <Badge 
+          variant={client.status === 'Interested' ? 'default' : client.status === 'Not Interested' ? 'destructive' : 'secondary'}
+        >
+          {client.status}
+        </Badge>
+      </TableCell>
       <TableCell>
         <Dialog>
             <AlertDialog>
@@ -132,7 +182,7 @@ function ClientRow({ client, onEdit, onDelete }: { client: Client, onEdit: (clie
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[525px]">
                 <DialogHeader>
                     <DialogTitle>Edit Client</DialogTitle>
                     <DialogDescription>
@@ -174,7 +224,7 @@ export default function ClientsPage() {
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Client
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[525px]">
                 <DialogHeader>
                     <DialogTitle>Add New Client</DialogTitle>
                     <DialogDescription>
@@ -189,7 +239,7 @@ export default function ClientsPage() {
         <CardHeader>
           <CardTitle>Client List</CardTitle>
           <CardDescription>
-            Manage your client contact information.
+            Manage your client contact information and details.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -199,6 +249,7 @@ export default function ClientsPage() {
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Phone</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead>
                   <span className="sr-only">Actions</span>
                 </TableHead>

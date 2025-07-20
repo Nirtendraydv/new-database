@@ -42,24 +42,36 @@ export const clients = [
     name: 'John Doe',
     email: 'john.doe@example.com',
     phone: '123-456-7890',
+    status: 'Interested',
+    notes: 'Met at the tech conference. Very interested in our SEO package.',
+    requirements: 'Needs a full website audit and a 6-month SEO plan.',
   },
   {
     id: 'cl2',
     name: 'Jane Smith',
     email: 'jane.smith@example.com',
     phone: '234-567-8901',
+    status: 'Not Interested',
+    notes: 'Followed up via email. Not a good fit for their current needs.',
+    requirements: 'Looking for in-house solutions only.',
   },
   {
     id: 'cl3',
     name: 'Acme Corporation',
     email: 'contact@acme.com',
     phone: '345-678-9012',
+    status: 'Neutral',
+    notes: 'Initial contact made. Scheduled a demo for next week.',
+    requirements: 'Wants to see a demo of the social media management tool.',
   },
     {
     id: 'cl4',
     name: 'Stark Industries',
     email: 'tony@stark.com',
     phone: '456-789-0123',
+    status: 'Interested',
+    notes: 'Wants to integrate our cloud solutions with their existing tech stack.',
+    requirements: 'High-level security and scalability are top priorities.',
   },
 ];
 
@@ -92,5 +104,5 @@ export const services = [
 ];
 
 export type Business = typeof businesses[0];
-export type Client = typeof clients[0];
+export type Client = (typeof clients)[0];
 export type Service = typeof services[0];
