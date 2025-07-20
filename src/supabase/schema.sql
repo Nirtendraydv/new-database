@@ -1,79 +1,96 @@
--- Create the businesses table if it doesn't exist
+-- This script can be run multiple times without causing errors.
+-- It will create tables only if they do not already exist.
+
+-- Create Businesses Table
 CREATE TABLE IF NOT EXISTS businesses (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  name TEXT NOT NULL,
-  category TEXT,
-  email TEXT,
-  phone TEXT,
-  website TEXT,
-  status TEXT,
-  description TEXT
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
+  name text NOT NULL,
+  category text,
+  email text,
+  phone text,
+  website text,
+  status text DEFAULT 'Active'::text,
+  description text
 );
--- Enable RLS for the businesses table
-ALTER TABLE businesses ENABLE ROW LEVEL SECURITY;
--- Allow public read access to the businesses table
-CREATE POLICY "Allow public read access" ON businesses FOR SELECT USING (true);
--- Allow all authenticated access to the businesses table
-CREATE POLICY "Allow all authenticated access" ON businesses FOR ALL USING (true);
 
-
--- Create the clients table if it doesn't exist
+-- Create Clients Table
 CREATE TABLE IF NOT EXISTS clients (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  name TEXT NOT NULL,
-  email TEXT NOT NULL,
-  phone TEXT,
-  status TEXT,
-  notes TEXT,
-  requirements TEXT
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
+  name text NOT NULL,
+  email text,
+  phone text,
+  status text DEFAULT 'Neutral'::text,
+  notes text,
+  requirements text
 );
--- Enable RLS for the clients table
-ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
--- Allow public read access to the clients table
-CREATE POLICY "Allow public read access" ON clients FOR SELECT USING (true);
--- Allow all authenticated access to the clients table
-CREATE POLICY "Allow all authenticated access" ON clients FOR ALL USING (true);
 
-
--- Create the services table if it doesn't exist
+-- Create Services Table
 CREATE TABLE IF NOT EXISTS services (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  name TEXT NOT NULL,
-  description TEXT,
-  price NUMERIC,
-  category TEXT,
-  duration TEXT,
-  availability TEXT,
-  target_audience TEXT,
-  prerequisites TEXT,
-  service_location TEXT,
-  is_featured BOOLEAN
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
+  name text NOT NULL,
+  description text,
+  price numeric DEFAULT 0,
+  category text,
+  duration text,
+  availability text,
+  target_audience text,
+  prerequisites text,
+  service_location text,
+  is_featured boolean DEFAULT false
 );
--- Enable RLS for the services table
-ALTER TABLE services ENABLE ROW LEVEL SECURITY;
--- Allow public read access to the services table
-CREATE POLICY "Allow public read access" ON services FOR SELECT USING (true);
--- Allow all authenticated access to the services table
-CREATE POLICY "Allow all authenticated access" ON services FOR ALL USING (true);
 
--- Create the products table if it doesn't exist
+-- Create Products Table
 CREATE TABLE IF NOT EXISTS products (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  name TEXT NOT NULL,
-  description TEXT,
-  price NUMERIC,
-  sku TEXT,
-  stock_quantity INTEGER,
-  supplier TEXT,
-  category TEXT
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
+    name text NOT NULL,
+    description text,
+    price numeric DEFAULT 0,
+    sku text,
+    stock_quantity integer DEFAULT 0,
+    supplier text,
+    category text
 );
--- Enable RLS for the products table
+
+
+-- Set up Row Level Security (RLS)
+-- This is a basic setup that allows public read access.
+-- You might want to customize this for your specific application needs.
+
+-- Enable RLS for all tables
+ALTER TABLE businesses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
+ALTER TABLE services ENABLE ROW LEVEL SECURITY;
 ALTER TABLE products ENABLE ROW LEVEL SECURITY;
--- Allow public read access to the products table
+
+-- Drop existing policies if they exist, to avoid errors on re-run
+DROP POLICY IF EXISTS "Allow public read access" ON businesses;
+DROP POLICY IF EXISTS "Allow all access for authenticated users" ON businesses;
+
+DROP POLICY IF EXISTS "Allow public read access" ON clients;
+DROP POLICY IF EXISTS "Allow all access for authenticated users" ON clients;
+
+DROP POLICY IF EXISTS "Allow public read access" ON services;
+DROP POLICY IF EXISTS "Allow all access for authenticated users" ON services;
+
+DROP POLICY IF EXISTS "Allow public read access" ON products;
+DROP POLICY IF EXISTS "Allow all access for authenticated users" ON products;
+
+-- Create policies for businesses
+CREATE POLICY "Allow public read access" ON businesses FOR SELECT USING (true);
+CREATE POLICY "Allow all access for authenticated users" ON businesses FOR ALL USING (auth.role() = 'authenticated');
+
+-- Create policies for clients
+CREATE POLICY "Allow public read access" ON clients FOR SELECT USING (true);
+CREATE POLICY "Allow all access for authenticated users" ON clients FOR ALL USING (auth.role() = 'authenticated');
+
+-- Create policies for services
+CREATE POLICY "Allow public read access" ON services FOR SELECT USING (true);
+CREATE POLICY "Allow all access for authenticated users" ON services FOR ALL USING (auth.role() = 'authenticated');
+
+-- Create policies for products
 CREATE POLICY "Allow public read access" ON products FOR SELECT USING (true);
--- Allow all authenticated access to the products table
-CREATE POLICY "Allow all authenticated access" ON products FOR ALL USING (true);
+CREATE POLICY "Allow all access for authenticated users" ON products FOR ALL USING (auth.role() = 'authenticated');
