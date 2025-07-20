@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'BizHub Directory',
-  description: 'Your one-stop business management platform.',
+  title: 'accordDIRECTORY',
+  description: 'Your one-stop directory platform.',
 };
 
 export default function RootLayout({

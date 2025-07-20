@@ -157,7 +157,7 @@ export function ScriptGenerator() {
                         <FormItem>
                         <FormLabel>Your Business Name</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g., BizHub Solutions" {...field} />
+                            <Input placeholder="e.g., accordDIRECTORY Solutions" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>

@@ -93,7 +93,7 @@ export function VoucherGenerator() {
                   <FormItem>
                     <FormLabel>Business Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., BizHub" {...field} />
+                      <Input placeholder="e.g., accordDIRECTORY" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
