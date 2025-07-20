@@ -32,4 +32,9 @@ export type Service = {
   price: number;
   category: string;
   duration: string;
+  availability?: string;
+  target_audience?: string;
+  prerequisites?: string;
+  service_location?: string;
+  is_featured?: boolean;
 };

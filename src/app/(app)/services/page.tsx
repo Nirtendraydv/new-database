@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { type Service } from "@/lib/data"
-import { PlusCircle, MoreHorizontal } from "lucide-react"
+import { PlusCircle, MoreHorizontal, Star } from "lucide-react"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { useState, useEffect } from "react";
 import {
@@ -46,6 +46,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { supabase } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { Switch } from "@/components/ui/switch"
+import { Badge } from "@/components/ui/badge"
 
 function ServiceForm({ service, onSave, onCancel }: { service?: Service, onSave: (service: Omit<Service, 'id' | 'created_at'>) => void, onCancel: () => void }) {
   const [name, setName] = useState(service?.name || '');
@@ -53,6 +55,12 @@ function ServiceForm({ service, onSave, onCancel }: { service?: Service, onSave:
   const [price, setPrice] = useState(service?.price || 0);
   const [category, setCategory] = useState(service?.category || '');
   const [duration, setDuration] = useState(service?.duration || '');
+  const [availability, setAvailability] = useState(service?.availability || '');
+  const [targetAudience, setTargetAudience] = useState(service?.target_audience || '');
+  const [prerequisites, setPrerequisites] = useState(service?.prerequisites || '');
+  const [serviceLocation, setServiceLocation] = useState(service?.service_location || '');
+  const [isFeatured, setIsFeatured] = useState(service?.is_featured || false);
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,6 +70,11 @@ function ServiceForm({ service, onSave, onCancel }: { service?: Service, onSave:
       price: Number(price),
       category,
       duration,
+      availability,
+      target_audience: targetAudience,
+      prerequisites,
+      service_location: serviceLocation,
+      is_featured: isFeatured,
     };
     onSave(newService);
   };
@@ -99,6 +112,36 @@ function ServiceForm({ service, onSave, onCancel }: { service?: Service, onSave:
           </Label>
           <Input id="duration" value={duration} onChange={(e) => setDuration(e.target.value)} className="col-span-3" placeholder="e.g., 3 months" />
         </div>
+        <div className="grid grid-cols-4 items-center gap-4">
+          <Label htmlFor="availability" className="text-right">
+            Availability
+          </Label>
+          <Input id="availability" value={availability} onChange={(e) => setAvailability(e.target.value)} className="col-span-3" placeholder="e.g., Weekdays, 9am-5pm" />
+        </div>
+        <div className="grid grid-cols-4 items-center gap-4">
+          <Label htmlFor="target_audience" className="text-right">
+            Target Audience
+          </Label>
+          <Input id="target_audience" value={targetAudience} onChange={(e) => setTargetAudience(e.target.value)} className="col-span-3" placeholder="e.g., Small Businesses" />
+        </div>
+        <div className="grid grid-cols-4 items-center gap-4">
+          <Label htmlFor="prerequisites" className="text-right">
+            Prerequisites
+          </Label>
+          <Input id="prerequisites" value={prerequisites} onChange={(e) => setPrerequisites(e.target.value)} className="col-span-3" placeholder="e.g., None" />
+        </div>
+        <div className="grid grid-cols-4 items-center gap-4">
+          <Label htmlFor="service_location" className="text-right">
+            Location
+          </Label>
+          <Input id="service_location" value={serviceLocation} onChange={(e) => setServiceLocation(e.target.value)} className="col-span-3" placeholder="e.g., Online, On-site" />
+        </div>
+        <div className="grid grid-cols-4 items-center gap-4">
+          <Label htmlFor="is_featured" className="text-right">
+            Featured Service
+          </Label>
+          <Switch id="is_featured" checked={isFeatured} onCheckedChange={setIsFeatured} />
+        </div>
       </div>
       <DialogFooter>
         <DialogClose asChild>
@@ -132,9 +175,17 @@ function ServiceRow({ service, onEdit, onDelete }: { service: Service, onEdit: (
   };
   return (
     <TableRow>
-      <TableCell className="font-medium">{service.name}</TableCell>
-      <TableCell>{service.category}</TableCell>
+      <TableCell className="font-medium">
+        <div className="flex items-center gap-2">
+            {service.name}
+            {service.is_featured && <Star className="h-4 w-4 text-primary fill-current" />}
+        </div>
+      </TableCell>
+      <TableCell>
+        <Badge variant="outline">{service.category}</Badge>
+      </TableCell>
       <TableCell>${service.price.toFixed(2)}</TableCell>
+      <TableCell>{service.duration}</TableCell>
       <TableCell>
          <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
             <AlertDialog>
@@ -169,7 +220,7 @@ function ServiceRow({ service, onEdit, onDelete }: { service: Service, onEdit: (
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[525px]">
                 <DialogHeader>
                     <DialogTitle>Edit Service</DialogTitle>
                     <DialogDescription>
@@ -237,7 +288,7 @@ export default function ServicesPage() {
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Service
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[525px]">
                 <DialogHeader>
                     <DialogTitle>Add New Service</DialogTitle>
                     <DialogDescription>
@@ -262,6 +313,7 @@ export default function ServicesPage() {
                 <TableHead>Name</TableHead>
                 <TableHead>Category</TableHead>
                 <TableHead>Price</TableHead>
+                <TableHead>Duration</TableHead>
                 <TableHead>
                   <span className="sr-only">Actions</span>
                 </TableHead>

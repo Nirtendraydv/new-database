@@ -1,62 +1,59 @@
 -- Create businesses table
-create table
-  public.businesses (
-    id uuid not null default gen_random_uuid (),
-    created_at timestamp with time zone not null default now(),
-    name text not null,
-    category text null,
-    email text null,
-    phone text null,
-    website text null,
-    status text null,
-    description text null,
-    constraint businesses_pkey primary key (id)
-  ) tablespace pg_default;
+CREATE TABLE businesses (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT,
+  website TEXT,
+  status TEXT NOT NULL DEFAULT 'Active',
+  description TEXT
+);
 
 -- Create clients table
-create table
-  public.clients (
-    id uuid not null default gen_random_uuid (),
-    created_at timestamp with time zone not null default now(),
-    name text not null,
-    email text null,
-    phone text null,
-    status text null,
-    notes text null,
-    requirements text null,
-    constraint clients_pkey primary key (id)
-  ) tablespace pg_default;
+CREATE TABLE clients (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT,
+  status TEXT NOT NULL DEFAULT 'Neutral',
+  notes TEXT,
+  requirements TEXT
+);
 
 -- Create services table
-create table
-  public.services (
-    id uuid not null default gen_random_uuid (),
-    created_at timestamp with time zone not null default now(),
-    name text not null,
-    description text null,
-    price real null,
-    category text null,
-    duration text null,
-    constraint services_pkey primary key (id)
-  ) tablespace pg_default;
+CREATE TABLE services (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  name TEXT NOT NULL,
+  description TEXT,
+  price REAL NOT NULL DEFAULT 0,
+  category TEXT,
+  duration TEXT,
+  availability TEXT,
+  target_audience TEXT,
+  prerequisites TEXT,
+  service_location TEXT,
+  is_featured BOOLEAN DEFAULT false
+);
 
--- Enable Row Level Security
-alter table public.businesses enable row level security;
-alter table public.clients enable row level security;
-alter table public.services enable row level security;
+-- RLS Policies
+ALTER TABLE businesses ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public businesses are viewable by everyone." ON businesses FOR SELECT USING (true);
+CREATE POLICY "Users can insert their own businesses." ON businesses FOR INSERT WITH CHECK (true);
+CREATE POLICY "Users can update their own businesses." ON businesses FOR UPDATE USING (true);
+CREATE POLICY "Users can delete their own businesses." ON businesses FOR DELETE USING (true);
 
--- Create policies for public access
-create policy "Allow public read access" on public.businesses for select using (true);
-create policy "Allow public insert access" on public.businesses for insert with check (true);
-create policy "Allow public update access" on public.businesses for update using (true);
-create policy "Allow public delete access" on public.businesses for delete using (true);
+ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public clients are viewable by everyone." ON clients FOR SELECT USING (true);
+CREATE POLICY "Users can insert their own clients." ON clients FOR INSERT WITH CHECK (true);
+CREATE POLICY "Users can update their own clients." ON clients FOR UPDATE USING (true);
+CREATE POLICY "Users can delete their own clients." ON clients FOR DELETE USING (true);
 
-create policy "Allow public read access" on public.clients for select using (true);
-create policy "Allow public insert access" on public.clients for insert with check (true);
-create policy "Allow public update access" on public.clients for update using (true);
-create policy "Allow public delete access" on public.clients for delete using (true);
-
-create policy "Allow public read access" on public.services for select using (true);
-create policy "Allow public insert access" on public.services for insert with check (true);
-create policy "Allow public update access" on public.services for update using (true);
-create policy "Allow public delete access" on public.services for delete using (true);
+ALTER TABLE services ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public services are viewable by everyone." ON services FOR SELECT USING (true);
+CREATE POLICY "Users can insert their own services." ON services FOR INSERT WITH CHECK (true);
+CREATE POLICY "Users can update their own services." ON services FOR UPDATE USING (true);
+CREATE POLICY "Users can delete their own services." ON services FOR DELETE USING (true);
