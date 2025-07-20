@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { businesses as initialBusinesses, type Business } from "@/lib/data"
+import { type Business } from "@/lib/data"
 import { PlusCircle, MoreHorizontal } from "lucide-react"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { useState, useEffect } from "react";
@@ -46,8 +46,10 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { supabase } from "@/lib/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
-function BusinessForm({ business, onSave, onCancel }: { business?: Business, onSave: (business: Business) => void, onCancel: () => void }) {
+function BusinessForm({ business, onSave, onCancel }: { business?: Business, onSave: (business: Omit<Business, 'id' | 'created_at'>) => void, onCancel: () => void }) {
   const [name, setName] = useState(business?.name || '');
   const [category, setCategory] = useState(business?.category || '');
   const [contact, setContact] = useState(business?.contact || '');
@@ -57,15 +59,13 @@ function BusinessForm({ business, onSave, onCancel }: { business?: Business, onS
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const newBusiness: Business = {
-      id: business?.id || new Date().toISOString(),
+    const newBusiness = {
       name,
       category,
       contact,
       website,
       status: status as Business['status'],
       description,
-      joinedDate: business?.joinedDate || new Date().toLocaleDateString('en-CA'),
     };
     onSave(newBusiness);
   };
@@ -129,6 +129,26 @@ function BusinessForm({ business, onSave, onCancel }: { business?: Business, onS
 }
 
 function BusinessRow({ business, onEdit, onDelete }: { business: Business, onEdit: (business: Business) => void, onDelete: (id: string) => void }) {
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const { toast } = useToast();
+
+  const handleSave = async (updatedBusiness: Omit<Business, 'id' | 'created_at'>) => {
+    const { data, error } = await supabase
+      .from('businesses')
+      .update(updatedBusiness)
+      .eq('id', business.id)
+      .select()
+      .single();
+
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error updating business', description: error.message });
+    } else if (data) {
+      onEdit(data);
+      setIsEditDialogOpen(false);
+      toast({ title: 'Business updated successfully' });
+    }
+  };
+
   return (
     <TableRow>
       <TableCell className="font-medium">{business.name}</TableCell>
@@ -140,9 +160,9 @@ function BusinessRow({ business, onEdit, onDelete }: { business: Business, onEdi
             {business.status}
         </Badge>
       </TableCell>
-      <TableCell>{business.joinedDate}</TableCell>
+      <TableCell>{new Date(business.created_at).toLocaleDateString()}</TableCell>
       <TableCell>
-        <Dialog>
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
             <AlertDialog>
                 <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -182,7 +202,7 @@ function BusinessRow({ business, onEdit, onDelete }: { business: Business, onEdi
                         Make changes to the business details here. Click save when you're done.
                     </DialogDescription>
                 </DialogHeader>
-                <BusinessForm business={business} onSave={(updatedBusiness) => onEdit(updatedBusiness)} onCancel={() => {}} />
+                <BusinessForm business={business} onSave={handleSave} onCancel={() => setIsEditDialogOpen(false)} />
             </DialogContent>
         </Dialog>
       </TableCell>
@@ -193,35 +213,44 @@ function BusinessRow({ business, onEdit, onDelete }: { business: Business, onEdi
 export default function BusinessesPage() {
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
+  const { toast } = useToast();
 
-  useEffect(() => {
-    const storedBusinesses = localStorage.getItem('businesses');
-    if (storedBusinesses) {
-      setBusinesses(JSON.parse(storedBusinesses));
-    } else {
-      setBusinesses(initialBusinesses);
+  async function fetchBusinesses() {
+    const { data, error } = await supabase.from('businesses').select('*').order('created_at', { ascending: false });
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error fetching businesses', description: error.message });
+    } else if (data) {
+      setBusinesses(data);
     }
-  }, []);
-
-  const updateBusinesses = (newBusinesses: Business[]) => {
-    setBusinesses(newBusinesses);
-    localStorage.setItem('businesses', JSON.stringify(newBusinesses));
   }
 
-  const handleAddBusiness = (business: Business) => {
-    const newBusinesses = [...businesses, business];
-    updateBusinesses(newBusinesses);
-    setAddDialogOpen(false);
+  useEffect(() => {
+    fetchBusinesses();
+  }, []);
+
+  const handleAddBusiness = async (business: Omit<Business, 'id' | 'created_at'>) => {
+    const { data, error } = await supabase.from('businesses').insert(business).select().single();
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error adding business', description: error.message });
+    } else if (data) {
+      setBusinesses([data, ...businesses]);
+      setAddDialogOpen(false);
+      toast({ title: 'Business added successfully' });
+    }
   }
 
   const handleEditBusiness = (updatedBusiness: Business) => {
-    const newBusinesses = businesses.map(b => b.id === updatedBusiness.id ? updatedBusiness : b);
-    updateBusinesses(newBusinesses);
+    setBusinesses(businesses.map(b => b.id === updatedBusiness.id ? updatedBusiness : b));
   }
 
-  const handleDeleteBusiness = (id: string) => {
-    const newBusinesses = businesses.filter(b => b.id !== id);
-    updateBusinesses(newBusinesses);
+  const handleDeleteBusiness = async (id: string) => {
+    const { error } = await supabase.from('businesses').delete().eq('id', id);
+    if (error) {
+        toast({ variant: 'destructive', title: 'Error deleting business', description: error.message });
+    } else {
+        setBusinesses(businesses.filter(b => b.id !== id));
+        toast({ title: 'Business deleted successfully' });
+    }
   }
   
   return (

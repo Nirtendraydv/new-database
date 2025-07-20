@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { clients as initialClients, type Client } from "@/lib/data"
+import { type Client } from "@/lib/data"
 import { PlusCircle, MoreHorizontal } from "lucide-react"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { useState, useEffect } from "react";
@@ -52,8 +52,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { supabase } from "@/lib/supabase/client"
+import { useToast } from "@/hooks/use-toast"
 
-function ClientForm({ client, onSave, onCancel }: { client?: Client, onSave: (client: Client) => void, onCancel: () => void }) {
+function ClientForm({ client, onSave, onCancel }: { client?: Client, onSave: (client: Omit<Client, 'id' | 'created_at'>) => void, onCancel: () => void }) {
   const [name, setName] = useState(client?.name || '');
   const [email, setEmail] = useState(client?.email || '');
   const [phone, setPhone] = useState(client?.phone || '');
@@ -64,8 +66,7 @@ function ClientForm({ client, onSave, onCancel }: { client?: Client, onSave: (cl
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const newClient: Client = {
-      id: client?.id || new Date().toISOString(),
+    const newClient: Omit<Client, 'id' | 'created_at'> = {
       name,
       email,
       phone,
@@ -136,6 +137,26 @@ function ClientForm({ client, onSave, onCancel }: { client?: Client, onSave: (cl
 }
 
 function ClientRow({ client, onEdit, onDelete }: { client: Client, onEdit: (client: Client) => void, onDelete: (id: string) => void }) {
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const { toast } = useToast();
+
+  const handleSave = async (updatedClient: Omit<Client, 'id' | 'created_at'>) => {
+    const { data, error } = await supabase
+      .from('clients')
+      .update(updatedClient)
+      .eq('id', client.id)
+      .select()
+      .single();
+
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error updating client', description: error.message });
+    } else if (data) {
+      onEdit(data);
+      setIsEditDialogOpen(false);
+      toast({ title: 'Client updated successfully' });
+    }
+  };
+
   return (
     <TableRow>
       <TableCell className="font-medium">{client.name}</TableCell>
@@ -149,7 +170,7 @@ function ClientRow({ client, onEdit, onDelete }: { client: Client, onEdit: (clie
         </Badge>
       </TableCell>
       <TableCell>
-        <Dialog>
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
             <AlertDialog>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -189,7 +210,7 @@ function ClientRow({ client, onEdit, onDelete }: { client: Client, onEdit: (clie
                         Make changes to the client details here. Click save when you're done.
                     </DialogDescription>
                 </DialogHeader>
-                <ClientForm client={client} onSave={(updatedClient) => onEdit(updatedClient)} onCancel={() => {}} />
+                <ClientForm client={client} onSave={handleSave} onCancel={() => setIsEditDialogOpen(false)} />
             </DialogContent>
         </Dialog>
       </TableCell>
@@ -200,35 +221,45 @@ function ClientRow({ client, onEdit, onDelete }: { client: Client, onEdit: (clie
 export default function ClientsPage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
+  const { toast } = useToast();
 
-  useEffect(() => {
-    const storedClients = localStorage.getItem('clients');
-    if (storedClients) {
-      setClients(JSON.parse(storedClients));
-    } else {
-      setClients(initialClients);
+  async function fetchClients() {
+    const { data, error } = await supabase.from('clients').select('*').order('created_at', { ascending: false });
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error fetching clients', description: error.message });
+    } else if(data) {
+      setClients(data);
     }
-  }, []);
-
-  const updateClients = (newClients: Client[]) => {
-    setClients(newClients);
-    localStorage.setItem('clients', JSON.stringify(newClients));
   }
 
-  const handleAddClient = (client: Client) => {
-    const newClients = [...clients, client];
-    updateClients(newClients);
-    setAddDialogOpen(false);
+  useEffect(() => {
+    fetchClients();
+  }, []);
+
+
+  const handleAddClient = async (client: Omit<Client, 'id' | 'created_at'>) => {
+    const { data, error } = await supabase.from('clients').insert(client).select().single();
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error adding client', description: error.message });
+    } else if (data) {
+      setClients([data, ...clients]);
+      setAddDialogOpen(false);
+      toast({ title: 'Client added successfully' });
+    }
   }
 
   const handleEditClient = (updatedClient: Client) => {
-    const newClients = clients.map(c => c.id === updatedClient.id ? updatedClient : c);
-    updateClients(newClients);
+    setClients(clients.map(c => c.id === updatedClient.id ? updatedClient : c));
   }
 
-  const handleDeleteClient = (id: string) => {
-    const newClients = clients.filter(c => c.id !== id);
-    updateClients(newClients);
+  const handleDeleteClient = async (id: string) => {
+    const { error } = await supabase.from('clients').delete().eq('id', id);
+     if (error) {
+        toast({ variant: 'destructive', title: 'Error deleting client', description: error.message });
+    } else {
+        setClients(clients.filter(c => c.id !== id));
+        toast({ title: 'Client deleted successfully' });
+    }
   }
 
   return (

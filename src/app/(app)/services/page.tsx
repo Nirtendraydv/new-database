@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { services as initialServices, type Service } from "@/lib/data"
+import { type Service } from "@/lib/data"
 import { PlusCircle, MoreHorizontal } from "lucide-react"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { useState, useEffect } from "react";
@@ -44,8 +44,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { supabase } from "@/lib/supabase/client"
+import { useToast } from "@/hooks/use-toast"
 
-function ServiceForm({ service, onSave, onCancel }: { service?: Service, onSave: (service: Service) => void, onCancel: () => void }) {
+function ServiceForm({ service, onSave, onCancel }: { service?: Service, onSave: (service: Omit<Service, 'id' | 'created_at'>) => void, onCancel: () => void }) {
   const [name, setName] = useState(service?.name || '');
   const [description, setDescription] = useState(service?.description || '');
   const [price, setPrice] = useState(service?.price || 0);
@@ -54,8 +56,7 @@ function ServiceForm({ service, onSave, onCancel }: { service?: Service, onSave:
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const newService: Service = {
-      id: service?.id || new Date().toISOString(),
+    const newService: Omit<Service, 'id' | 'created_at'> = {
       name,
       description,
       price: Number(price),
@@ -110,13 +111,32 @@ function ServiceForm({ service, onSave, onCancel }: { service?: Service, onSave:
 }
 
 function ServiceRow({ service, onEdit, onDelete }: { service: Service, onEdit: (service: Service) => void, onDelete: (id: string) => void }) {
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const { toast } = useToast();
+
+  const handleSave = async (updatedService: Omit<Service, 'id' | 'created_at'>) => {
+    const { data, error } = await supabase
+      .from('services')
+      .update(updatedService)
+      .eq('id', service.id)
+      .select()
+      .single();
+
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error updating service', description: error.message });
+    } else if (data) {
+      onEdit(data);
+      setIsEditDialogOpen(false);
+      toast({ title: 'Service updated successfully' });
+    }
+  };
   return (
     <TableRow>
       <TableCell className="font-medium">{service.name}</TableCell>
       <TableCell>{service.category}</TableCell>
       <TableCell>${service.price.toFixed(2)}</TableCell>
       <TableCell>
-         <Dialog>
+         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
             <AlertDialog>
                 <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -156,7 +176,7 @@ function ServiceRow({ service, onEdit, onDelete }: { service: Service, onEdit: (
                         Make changes to the service details here. Click save when you're done.
                     </DialogDescription>
                 </DialogHeader>
-                <ServiceForm service={service} onSave={(updatedService) => onEdit(updatedService)} onCancel={() => {}} />
+                <ServiceForm service={service} onSave={handleSave} onCancel={() => setIsEditDialogOpen(false)} />
             </DialogContent>
         </Dialog>
       </TableCell>
@@ -167,35 +187,44 @@ function ServiceRow({ service, onEdit, onDelete }: { service: Service, onEdit: (
 export default function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
+  const { toast } = useToast();
+
+  async function fetchServices() {
+    const { data, error } = await supabase.from('services').select('*').order('created_at', { ascending: false });
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error fetching services', description: error.message });
+    } else if (data) {
+      setServices(data);
+    }
+  }
 
   useEffect(() => {
-    const storedServices = localStorage.getItem('services');
-    if (storedServices) {
-      setServices(JSON.parse(storedServices));
-    } else {
-      setServices(initialServices);
-    }
+    fetchServices();
   }, []);
 
-  const updateServices = (newServices: Service[]) => {
-    setServices(newServices);
-    localStorage.setItem('services', JSON.stringify(newServices));
-  };
-
-  const handleAddService = (service: Service) => {
-    const newServices = [...services, service];
-    updateServices(newServices);
-    setAddDialogOpen(false);
+  const handleAddService = async (service: Omit<Service, 'id' | 'created_at'>) => {
+    const { data, error } = await supabase.from('services').insert(service).select().single();
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error adding service', description: error.message });
+    } else if (data) {
+      setServices([data, ...services]);
+      setAddDialogOpen(false);
+      toast({ title: 'Service added successfully' });
+    }
   }
 
   const handleEditService = (updatedService: Service) => {
-    const newServices = services.map(s => s.id === updatedService.id ? updatedService : s);
-    updateServices(newServices);
+    setServices(services.map(s => s.id === updatedService.id ? updatedService : s));
   }
 
-  const handleDeleteService = (id: string) => {
-    const newServices = services.filter(s => s.id !== id);
-    updateServices(newServices);
+  const handleDeleteService = async (id: string) => {
+    const { error } = await supabase.from('services').delete().eq('id', id);
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error deleting service', description: error.message });
+    } else {
+      setServices(services.filter(s => s.id !== id));
+      toast({ title: 'Service deleted successfully' });
+    }
   }
   
   return (

@@ -1,138 +1,39 @@
-export const businesses = [
-  {
-    id: '1',
-    name: 'Innovate Inc.',
-    category: 'IT',
-    contact: 'contact@innovate.com',
-    joinedDate: '2023-01-15',
-    website: 'https://innovate.com',
-    status: 'Active',
-    description: 'Leading provider of innovative tech solutions.',
-  },
-  {
-    id: '2',
-    name: 'Gourmet Grill',
-    category: 'Restaurant',
-    contact: 'hello@gourmetgrill.com',
-    joinedDate: '2023-03-22',
-    website: 'https://gourmetgrill.com',
-    status: 'Active',
-    description: 'Modern bistro serving classic dishes with a twist.',
-  },
-  {
-    id: '3',
-    name: 'StyleSavvy Boutique',
-    category: 'Retail',
-    contact: 'support@stylesavvy.com',
-    joinedDate: '2023-05-10',
-    website: 'https://stylesavvy.com',
-    status: 'Inactive',
-    description: 'Chic and trendy fashion for all ages.',
-  },
-  {
-    id: '4',
-    name: 'Quantum Solutions',
-    category: 'Consulting',
-    contact: 'info@quantum.com',
-    joinedDate: '2023-06-01',
-    website: 'https://quantum.com',
-    status: 'Active',
-    description: 'Data-driven business consulting services.',
-  },
-    {
-    id: '5',
-    name: 'Pixel Perfect Designs',
-    category: 'IT',
-    contact: 'designs@pixelperfect.com',
-    joinedDate: '2023-08-19',
-    website: 'https://pixelperfect.com',
-    status: 'Active',
-    description: 'Creative design agency specializing in UI/UX.',
-  },
-];
+// This file defines the data structures for the application.
+// In a real application, this data would come from a database.
 
-export const clients = [
-  {
-    id: 'cl1',
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-    phone: '123-456-7890',
-    status: 'Interested',
-    notes: 'Met at the tech conference. Very interested in our SEO package.',
-    requirements: 'Needs a full website audit and a 6-month SEO plan.',
-  },
-  {
-    id: 'cl2',
-    name: 'Jane Smith',
-    email: 'jane.smith@example.com',
-    phone: '234-567-8901',
-    status: 'Not Interested',
-    notes: 'Followed up via email. Not a good fit for their current needs.',
-    requirements: 'Looking for in-house solutions only.',
-  },
-  {
-    id: 'cl3',
-    name: 'Acme Corporation',
-    email: 'contact@acme.com',
-    phone: '345-678-9012',
-    status: 'Neutral',
-    notes: 'Initial contact made. Scheduled a demo for next week.',
-    requirements: 'Wants to see a demo of the social media management tool.',
-  },
-    {
-    id: 'cl4',
-    name: 'Stark Industries',
-    email: 'tony@stark.com',
-    phone: '456-789-0123',
-    status: 'Interested',
-    notes: 'Wants to integrate our cloud solutions with their existing tech stack.',
-    requirements: 'High-level security and scalability are top priorities.',
-  },
-];
+export type Business = {
+  id: string;
+  name: string;
+  category: string;
+  contact: string;
+  created_at: string;
+  website: string;
+  status: 'Active' | 'Inactive';
+  description: string;
+};
 
-export const services = [
-  {
-    id: 's1',
-    name: 'SEO Optimization',
-    description: 'Improve your search engine rankings.',
-    price: 1500,
-    category: 'Marketing',
-    duration: '3 months',
-  },
-  {
-    id: 's2',
-    name: 'Social Media Marketing',
-    description: 'Manage and grow your social media presence.',
-    price: 800,
-    category: 'Marketing',
-    duration: 'Monthly',
-  },
-  {
-    id: 's3',
-    name: 'Express Delivery',
-    description: 'Fast and reliable delivery services.',
-    price: 50,
-    category: 'Logistics',
-    duration: 'Per delivery',
-  },
-  {
-    id: 's4',
-    name: 'Business Consulting',
-    description: 'Strategic advice to help your business grow.',
-    price: 2500,
-    category: 'Consulting',
-    duration: '6 weeks',
-  },
-    {
-    id: 's5',
-    name: 'Cloud Solutions',
-    description: 'Scalable and secure cloud infrastructure.',
-    price: 2000,
-    category: 'Tech',
-    duration: 'Monthly',
-  },
-];
+export type Client = {
+  id: string;
+  created_at: string;
+  name: string;
+  email: string;
+  phone: string;
+  status: 'Interested' | 'Not Interested' | 'Neutral';
+  notes: string;
+  requirements: string;
+};
 
-export type Business = typeof businesses[0];
-export type Client = (typeof clients)[0];
-export type Service = typeof services[0];
+export type Service = {
+  id: string;
+  created_at: string;
+  name: string;
+  description: string;
+  price: number;
+  category: string;
+  duration: string;
+};
+
+// Mock data is removed as we are now using Supabase.
+export const businesses: Business[] = [];
+export const clients: Client[] = [];
+export const services: Service[] = [];

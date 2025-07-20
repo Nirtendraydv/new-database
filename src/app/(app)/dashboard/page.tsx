@@ -1,3 +1,6 @@
+
+'use client'
+
 import {
   Card,
   CardContent,
@@ -14,10 +17,30 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { businesses, clients, services } from "@/lib/data"
-import { Briefcase, Users, Wrench, Activity } from "lucide-react"
+import { type Business, type Client, type Service } from "@/lib/data"
+import { Briefcase, Users, Wrench } from "lucide-react"
+import { useEffect, useState } from "react"
+import { supabase } from "@/lib/supabase/client"
 
 export default function DashboardPage() {
+  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
+
+  useEffect(() => {
+    async function fetchData() {
+      const { data: businessesData } = await supabase.from('businesses').select('*').limit(5).order('created_at', { ascending: false });
+      const { data: clientsData } = await supabase.from('clients').select('id');
+      const { data: servicesData } = await supabase.from('services').select('id');
+
+      if (businessesData) setBusinesses(businessesData);
+      if (clientsData) setClients(clientsData as Client[]);
+      if (servicesData) setServices(servicesData as Service[]);
+    }
+    fetchData();
+  }, []);
+
+
   const recentBusinesses = businesses.slice(0, 5)
 
   return (
@@ -92,7 +115,7 @@ export default function DashboardPage() {
                     <Badge variant="outline">{business.category}</Badge>
                   </TableCell>
                   <TableCell>{business.contact}</TableCell>
-                  <TableCell>{business.joinedDate}</TableCell>
+                  <TableCell>{new Date(business.created_at).toLocaleDateString()}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
