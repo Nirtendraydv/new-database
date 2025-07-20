@@ -4,20 +4,13 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { type Client } from "@/lib/data"
-import { PlusCircle, MoreHorizontal } from "lucide-react"
+import { PlusCircle, MoreHorizontal, Mail, Phone, Edit, Trash2 } from "lucide-react"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { useState, useEffect } from "react";
 import {
@@ -54,6 +47,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { supabase } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { Separator } from "@/components/ui/separator"
 
 function ClientForm({ client, onSave, onCancel }: { client?: Client, onSave: (client: Omit<Client, 'id' | 'created_at'>) => void, onCancel: () => void }) {
   const [name, setName] = useState(client?.name || '');
@@ -117,13 +111,13 @@ function ClientForm({ client, onSave, onCancel }: { client?: Client, onSave: (cl
           <Label htmlFor="requirements" className="text-right pt-2">
             Requirements
           </Label>
-          <Textarea id="requirements" value={requirements} onChange={(e) => setRequirements(e.target.value)} className="col-span-3" />
+          <Textarea id="requirements" value={requirements} onChange={(e) => setRequirements(e.target.value)} className="col-span-3" placeholder="Describe client needs..." />
         </div>
         <div className="grid grid-cols-4 items-start gap-4">
           <Label htmlFor="notes" className="text-right pt-2">
             Notes
           </Label>
-          <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} className="col-span-3" />
+          <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} className="col-span-3" placeholder="Add any relevant notes..." />
         </div>
       </div>
       <DialogFooter>
@@ -136,7 +130,7 @@ function ClientForm({ client, onSave, onCancel }: { client?: Client, onSave: (cl
   )
 }
 
-function ClientRow({ client, onEdit, onDelete }: { client: Client, onEdit: (client: Client) => void, onDelete: (id: string) => void }) {
+function ClientCard({ client, onEdit, onDelete }: { client: Client, onEdit: (client: Client) => void, onDelete: (id: string) => void }) {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const { toast } = useToast();
 
@@ -156,65 +150,93 @@ function ClientRow({ client, onEdit, onDelete }: { client: Client, onEdit: (clie
       toast({ title: 'Client updated successfully' });
     }
   };
+  
+  const statusVariant = {
+    'Interested': 'default',
+    'Not Interested': 'destructive',
+    'Neutral': 'secondary'
+  } as const;
+
 
   return (
-    <TableRow>
-      <TableCell className="font-medium">{client.name}</TableCell>
-      <TableCell>{client.email}</TableCell>
-      <TableCell>{client.phone}</TableCell>
-       <TableCell>
-        <Badge 
-          variant={client.status === 'Interested' ? 'default' : client.status === 'Not Interested' ? 'destructive' : 'secondary'}
-        >
-          {client.status}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-            <AlertDialog>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Toggle menu</span>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DialogTrigger asChild>
-                            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Edit</DropdownMenuItem>
-                        </DialogTrigger>
-                        <DropdownMenuSeparator />
-                        <AlertDialogTrigger asChild>
-                            <DropdownMenuItem className="text-destructive" onSelect={(e) => e.preventDefault()}>Delete</DropdownMenuItem>
-                        </AlertDialogTrigger>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete this client.
-                    </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => onDelete(client.id)}>Delete</AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
-            <DialogContent className="sm:max-w-[525px]">
-                <DialogHeader>
-                    <DialogTitle>Edit Client</DialogTitle>
-                    <DialogDescription>
-                        Make changes to the client details here. Click save when you're done.
-                    </DialogDescription>
-                </DialogHeader>
-                <ClientForm client={client} onSave={handleSave} onCancel={() => setIsEditDialogOpen(false)} />
-            </DialogContent>
-        </Dialog>
-      </TableCell>
-    </TableRow>
+    <Card>
+        <CardHeader>
+            <div className="flex justify-between items-start">
+                <div>
+                    <CardTitle>{client.name}</CardTitle>
+                    <CardDescription>
+                         <Badge variant={statusVariant[client.status]} className="mt-1">{client.status}</Badge>
+                    </CardDescription>
+                </div>
+                 <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                    <AlertDialog>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button aria-haspopup="true" size="icon" variant="ghost">
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Toggle menu</span>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                <DialogTrigger asChild>
+                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}><Edit className="mr-2 h-4 w-4" />Edit</DropdownMenuItem>
+                                </DialogTrigger>
+                                <DropdownMenuSeparator />
+                                <AlertDialogTrigger asChild>
+                                    <DropdownMenuItem className="text-destructive" onSelect={(e) => e.preventDefault()}><Trash2 className="mr-2 h-4 w-4" />Delete</DropdownMenuItem>
+                                </AlertDialogTrigger>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                         <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete this client.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => onDelete(client.id)}>Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                    <DialogContent className="sm:max-w-[525px]">
+                        <DialogHeader>
+                            <DialogTitle>Edit Client</DialogTitle>
+                            <DialogDescription>
+                                Make changes to the client details here. Click save when you're done.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <ClientForm client={client} onSave={handleSave} onCancel={() => setIsEditDialogOpen(false)} />
+                    </DialogContent>
+                </Dialog>
+            </div>
+        </CardHeader>
+        <CardContent className="space-y-4 text-sm">
+             <div className="flex items-center gap-2 text-muted-foreground">
+                <Mail className="h-4 w-4" />
+                <a href={`mailto:${client.email}`} className="hover:underline">{client.email}</a>
+             </div>
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Phone className="h-4 w-4" />
+                <span>{client.phone}</span>
+             </div>
+             <Separator />
+             {client.requirements && (
+                <div>
+                    <h4 className="font-semibold mb-1">Requirements</h4>
+                    <p className="text-muted-foreground whitespace-pre-wrap">{client.requirements}</p>
+                </div>
+             )}
+             {client.notes && (
+                <div>
+                    <h4 className="font-semibold mb-1">Notes</h4>
+                    <p className="text-muted-foreground whitespace-pre-wrap">{client.notes}</p>
+                </div>
+             )}
+        </CardContent>
+    </Card>
   )
 }
 
@@ -265,7 +287,10 @@ export default function ClientsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center">
-        <h1 className="text-3xl font-bold tracking-tight">Clients</h1>
+        <div className="space-y-1">
+            <h1 className="text-3xl font-bold tracking-tight">Clients</h1>
+            <p className="text-muted-foreground">Manage your client information and track their needs.</p>
+        </div>
         <Dialog open={isAddDialogOpen} onOpenChange={setAddDialogOpen}>
             <DialogTrigger asChild>
                 <Button className="ml-auto">
@@ -283,34 +308,20 @@ export default function ClientsPage() {
             </DialogContent>
         </Dialog>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Client List</CardTitle>
-          <CardDescription>
-            Manage your client contact information and details.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {clients.map((client) => (
-                <ClientRow key={client.id} client={client} onEdit={handleEditClient} onDelete={handleDeleteClient} />
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {clients.map((client) => (
+            <ClientCard key={client.id} client={client} onEdit={handleEditClient} onDelete={handleDeleteClient} />
+        ))}
+      </div>
+       {clients.length === 0 && (
+         <Card className="flex flex-col items-center justify-center py-12">
+            <CardHeader>
+                <CardTitle>No clients found</CardTitle>
+                <CardDescription>Click "Add Client" to get started.</CardDescription>
+            </CardHeader>
+         </Card>
+      )}
     </div>
   )
 }
