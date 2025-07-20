@@ -5,6 +5,9 @@ export const businesses = [
     category: 'IT',
     contact: 'contact@innovate.com',
     joinedDate: '2023-01-15',
+    website: 'https://innovate.com',
+    status: 'Active',
+    description: 'Leading provider of innovative tech solutions.',
   },
   {
     id: '2',
@@ -12,6 +15,9 @@ export const businesses = [
     category: 'Restaurant',
     contact: 'hello@gourmetgrill.com',
     joinedDate: '2023-03-22',
+    website: 'https://gourmetgrill.com',
+    status: 'Active',
+    description: 'Modern bistro serving classic dishes with a twist.',
   },
   {
     id: '3',
@@ -19,6 +25,9 @@ export const businesses = [
     category: 'Retail',
     contact: 'support@stylesavvy.com',
     joinedDate: '2023-05-10',
+    website: 'https://stylesavvy.com',
+    status: 'Inactive',
+    description: 'Chic and trendy fashion for all ages.',
   },
   {
     id: '4',
@@ -26,6 +35,9 @@ export const businesses = [
     category: 'Consulting',
     contact: 'info@quantum.com',
     joinedDate: '2023-06-01',
+    website: 'https://quantum.com',
+    status: 'Active',
+    description: 'Data-driven business consulting services.',
   },
     {
     id: '5',
@@ -33,6 +45,9 @@ export const businesses = [
     category: 'IT',
     contact: 'designs@pixelperfect.com',
     joinedDate: '2023-08-19',
+    website: 'https://pixelperfect.com',
+    status: 'Active',
+    description: 'Creative design agency specializing in UI/UX.',
   },
 ];
 
@@ -80,26 +95,41 @@ export const services = [
     id: 's1',
     name: 'SEO Optimization',
     description: 'Improve your search engine rankings.',
+    price: 1500,
+    category: 'Marketing',
+    duration: '3 months',
   },
   {
     id: 's2',
     name: 'Social Media Marketing',
     description: 'Manage and grow your social media presence.',
+    price: 800,
+    category: 'Marketing',
+    duration: 'Monthly',
   },
   {
     id: 's3',
     name: 'Express Delivery',
     description: 'Fast and reliable delivery services.',
+    price: 50,
+    category: 'Logistics',
+    duration: 'Per delivery',
   },
   {
     id: 's4',
     name: 'Business Consulting',
     description: 'Strategic advice to help your business grow.',
+    price: 2500,
+    category: 'Consulting',
+    duration: '6 weeks',
   },
     {
     id: 's5',
     name: 'Cloud Solutions',
     description: 'Scalable and secure cloud infrastructure.',
+    price: 2000,
+    category: 'Tech',
+    duration: 'Monthly',
   },
 ];
 

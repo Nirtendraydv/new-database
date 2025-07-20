@@ -44,11 +44,16 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 function BusinessForm({ business, onSave, onCancel }: { business?: Business, onSave: (business: Business) => void, onCancel: () => void }) {
   const [name, setName] = useState(business?.name || '');
   const [category, setCategory] = useState(business?.category || '');
   const [contact, setContact] = useState(business?.contact || '');
+  const [website, setWebsite] = useState(business?.website || '');
+  const [status, setStatus] = useState(business?.status || 'Active');
+  const [description, setDescription] = useState(business?.description || '');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,6 +62,9 @@ function BusinessForm({ business, onSave, onCancel }: { business?: Business, onS
       name,
       category,
       contact,
+      website,
+      status: status as Business['status'],
+      description,
       joinedDate: business?.joinedDate || new Date().toLocaleDateString('en-CA'),
     };
     onSave(newBusiness);
@@ -83,6 +91,32 @@ function BusinessForm({ business, onSave, onCancel }: { business?: Business, onS
           </Label>
           <Input id="contact" type="email" value={contact} onChange={(e) => setContact(e.target.value)} className="col-span-3" required />
         </div>
+        <div className="grid grid-cols-4 items-center gap-4">
+          <Label htmlFor="website" className="text-right">
+            Website
+          </Label>
+          <Input id="website" value={website} onChange={(e) => setWebsite(e.target.value)} className="col-span-3" />
+        </div>
+        <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="status" className="text-right">
+                Status
+            </Label>
+            <Select value={status} onValueChange={setStatus}>
+                <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Active">Active</SelectItem>
+                    <SelectItem value="Inactive">Inactive</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+        <div className="grid grid-cols-4 items-start gap-4">
+          <Label htmlFor="description" className="text-right pt-2">
+            Description
+          </Label>
+          <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} className="col-span-3" />
+        </div>
       </div>
       <DialogFooter>
         <DialogClose asChild>
@@ -101,7 +135,11 @@ function BusinessRow({ business, onEdit, onDelete }: { business: Business, onEdi
       <TableCell>
         <Badge variant="outline">{business.category}</Badge>
       </TableCell>
-      <TableCell>{business.contact}</TableCell>
+      <TableCell>
+        <Badge variant={business.status === 'Active' ? 'default' : 'secondary'}>
+            {business.status}
+        </Badge>
+      </TableCell>
       <TableCell>{business.joinedDate}</TableCell>
       <TableCell>
         <Dialog>
@@ -137,7 +175,7 @@ function BusinessRow({ business, onEdit, onDelete }: { business: Business, onEdi
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[525px]">
                 <DialogHeader>
                     <DialogTitle>Edit Business</DialogTitle>
                     <DialogDescription>
@@ -169,7 +207,6 @@ export default function BusinessesPage() {
     setBusinesses(prev => prev.filter(b => b.id !== id));
   }
   
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center">
@@ -180,7 +217,7 @@ export default function BusinessesPage() {
                     <PlusCircle className="mr-2 h-4 w-4" /> Add Business
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[525px]">
                 <DialogHeader>
                 <DialogTitle>Add New Business</DialogTitle>
                 <DialogDescription>
@@ -204,7 +241,7 @@ export default function BusinessesPage() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Category</TableHead>
-                <TableHead>Contact</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead>Joined Date</TableHead>
                 <TableHead>
                   <span className="sr-only">Actions</span>

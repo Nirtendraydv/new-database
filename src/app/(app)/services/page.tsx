@@ -48,6 +48,9 @@ import {
 function ServiceForm({ service, onSave, onCancel }: { service?: Service, onSave: (service: Service) => void, onCancel: () => void }) {
   const [name, setName] = useState(service?.name || '');
   const [description, setDescription] = useState(service?.description || '');
+  const [price, setPrice] = useState(service?.price || 0);
+  const [category, setCategory] = useState(service?.category || '');
+  const [duration, setDuration] = useState(service?.duration || '');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,6 +58,9 @@ function ServiceForm({ service, onSave, onCancel }: { service?: Service, onSave:
       id: service?.id || new Date().toISOString(),
       name,
       description,
+      price: Number(price),
+      category,
+      duration,
     };
     onSave(newService);
   };
@@ -68,11 +74,29 @@ function ServiceForm({ service, onSave, onCancel }: { service?: Service, onSave:
           </Label>
           <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3" required />
         </div>
-        <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="description" className="text-right">
+        <div className="grid grid-cols-4 items-start gap-4">
+          <Label htmlFor="description" className="text-right pt-2">
             Description
           </Label>
           <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} className="col-span-3" required />
+        </div>
+        <div className="grid grid-cols-4 items-center gap-4">
+          <Label htmlFor="price" className="text-right">
+            Price ($)
+          </Label>
+          <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="col-span-3" required />
+        </div>
+         <div className="grid grid-cols-4 items-center gap-4">
+          <Label htmlFor="category" className="text-right">
+            Category
+          </Label>
+          <Input id="category" value={category} onChange={(e) => setCategory(e.target.value)} className="col-span-3" required />
+        </div>
+         <div className="grid grid-cols-4 items-center gap-4">
+          <Label htmlFor="duration" className="text-right">
+            Duration
+          </Label>
+          <Input id="duration" value={duration} onChange={(e) => setDuration(e.target.value)} className="col-span-3" placeholder="e.g., 3 months" />
         </div>
       </div>
       <DialogFooter>
@@ -89,7 +113,8 @@ function ServiceRow({ service, onEdit, onDelete }: { service: Service, onEdit: (
   return (
     <TableRow>
       <TableCell className="font-medium">{service.name}</TableCell>
-      <TableCell>{service.description}</TableCell>
+      <TableCell>{service.category}</TableCell>
+      <TableCell>${service.price.toFixed(2)}</TableCell>
       <TableCell>
          <Dialog>
             <AlertDialog>
@@ -189,7 +214,8 @@ export default function ServicesPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Description</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Price</TableHead>
                 <TableHead>
                   <span className="sr-only">Actions</span>
                 </TableHead>
