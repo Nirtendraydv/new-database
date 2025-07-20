@@ -48,6 +48,7 @@ import {
 import { supabase } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { Separator } from "@/components/ui/separator"
+import { cn } from "@/lib/utils"
 
 function ClientForm({ client, onSave, onCancel }: { client?: Client, onSave: (client: Omit<Client, 'id' | 'created_at'>) => void, onCancel: () => void }) {
   const [name, setName] = useState(client?.name || '');
@@ -164,9 +165,9 @@ function ClientCard({ client, onEdit, onDelete }: { client: Client, onEdit: (cli
             <div className="flex justify-between items-start">
                 <div>
                     <CardTitle>{client.name}</CardTitle>
-                    <CardDescription>
+                    <div className={cn("text-sm text-muted-foreground")}>
                          <Badge variant={statusVariant[client.status]} className="mt-1">{client.status}</Badge>
-                    </CardDescription>
+                    </div>
                 </div>
                  <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                     <AlertDialog>
