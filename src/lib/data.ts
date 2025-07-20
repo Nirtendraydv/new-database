@@ -32,9 +32,21 @@ export type Service = {
   price: number;
   category: string;
   duration: string;
-  availability?: string;
-  target_audience?: string;
-  prerequisites?: string;
-  service_location?: string;
-  is_featured?: boolean;
+  availability: string;
+  target_audience: string;
+  prerequisites: string;
+  service_location: string;
+  is_featured: boolean;
+};
+
+export type Product = {
+  id: string;
+  created_at: string;
+  name: string;
+  description: string;
+  price: number;
+  sku: string;
+  stock_quantity: number;
+  supplier: string;
+  category: string;
 };

@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname } from "next/navigation"
-import { Briefcase, LayoutDashboard, Sparkles, Users, Wrench } from "lucide-react"
+import { Briefcase, LayoutDashboard, Package, Sparkles, Users, Wrench } from "lucide-react"
 import Link from "next/link"
 import {
   SidebarMenu,
@@ -31,6 +31,11 @@ const links = [
     icon: <Wrench />,
   },
   {
+    href: "/products",
+    label: "Products",
+    icon: <Package />,
+  },
+  {
     href: "/tools",
     label: "AI Tools",
     icon: <Sparkles />,
@@ -46,7 +51,7 @@ export function NavLinks() {
         <SidebarMenuItem key={link.href}>
           <SidebarMenuButton
             asChild
-            isActive={pathname === link.href}
+            isActive={pathname.startsWith(link.href)}
             tooltip={link.label}
           >
             <Link href={link.href}>
