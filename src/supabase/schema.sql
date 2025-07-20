@@ -1,96 +1,82 @@
--- Create custom types for status fields to enforce data integrity.
-CREATE TYPE business_status AS ENUM ('Active', 'Inactive');
-CREATE TYPE client_status AS ENUM ('Interested', 'Not Interested', 'Neutral');
+-- supabase/schema.sql
 
--- Create the businesses table if it doesn't exist.
+-- Enable RLS for all tables
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;
+
+-- Businesses Table
+-- Stores information about the businesses in the directory.
 CREATE TABLE IF NOT EXISTS businesses (
-  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-  created_at timestamp with time zone DEFAULT now() NOT NULL,
-  name text NOT NULL,
-  category text,
-  email text,
-  phone text,
-  website text,
-  status business_status DEFAULT 'Active'::business_status,
-  description text
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT,
+  website TEXT,
+  status TEXT NOT NULL DEFAULT 'Active', -- 'Active' or 'Inactive'
+  description TEXT
 );
 
--- Create the clients table if it doesn't exist.
+-- Clients Table
+-- Stores information about potential or existing clients.
 CREATE TABLE IF NOT EXISTS clients (
-  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-  created_at timestamp with time zone DEFAULT now() NOT NULL,
-  name text NOT NULL,
-  email text,
-  phone text,
-  status client_status DEFAULT 'Neutral'::client_status,
-  notes text,
-  requirements text
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'Neutral', -- 'Interested', 'Not Interested', or 'Neutral'
+  notes TEXT,
+  requirements TEXT
 );
 
--- Create the services table if it doesn't exist.
+-- Services Table
+-- Stores information about the services offered.
 CREATE TABLE IF NOT EXISTS services (
-  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-  created_at timestamp with time zone DEFAULT now() NOT NULL,
-  name text NOT NULL,
-  description text,
-  price numeric NOT NULL,
-  category text,
-  duration text,
-  availability text,
-  target_audience text,
-  prerequisites text,
-  service_location text,
-  is_featured boolean DEFAULT false
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  name TEXT NOT NULL,
+  description TEXT NOT NULL,
+  price REAL NOT NULL,
+  category TEXT NOT NULL,
+  duration TEXT,
+  availability TEXT,
+  target_audience TEXT,
+  prerequisites TEXT,
+  service_location TEXT,
+  is_featured BOOLEAN DEFAULT false
 );
 
--- Enable Row Level Security (RLS) for all tables.
--- This is a security best practice in Supabase.
--- By default, it denies all access. We will add policies below.
+-- Policies for businesses table
 ALTER TABLE businesses ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public read access" ON businesses;
+CREATE POLICY "Allow public read access" ON businesses FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow authenticated users to insert" ON businesses;
+CREATE POLICY "Allow authenticated users to insert" ON businesses FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+DROP POLICY IF EXISTS "Allow authenticated users to update" ON businesses;
+CREATE POLICY "Allow authenticated users to update" ON businesses FOR UPDATE USING (auth.role() = 'authenticated');
+DROP POLICY IF EXISTS "Allow authenticated users to delete" ON businesses;
+CREATE POLICY "Allow authenticated users to delete" ON businesses FOR DELETE USING (auth.role() = 'authenticated');
+
+-- Policies for clients table
 ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public read access" ON clients;
+CREATE POLICY "Allow public read access" ON clients FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow authenticated users to insert" ON clients;
+CREATE POLICY "Allow authenticated users to insert" ON clients FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+DROP POLICY IF EXISTS "Allow authenticated users to update" ON clients;
+CREATE POLICY "Allow authenticated users to update" ON clients FOR UPDATE USING (auth.role() = 'authenticated');
+DROP POLICY IF EXISTS "Allow authenticated users to delete" ON clients;
+CREATE POLICY "Allow authenticated users to delete" ON clients FOR DELETE USING (auth.role() = 'authenticated');
+
+-- Policies for services table
 ALTER TABLE services ENABLE ROW LEVEL SECURITY;
-
--- Create policies to allow public (anon) access to the tables.
--- In a real production app, you would likely have more restrictive policies
--- based on user authentication (e.g., allow users to only see their own data).
-
--- Policies for 'businesses' table
-DROP POLICY IF EXISTS "Allow public read access to businesses" ON businesses;
-CREATE POLICY "Allow public read access to businesses" ON businesses FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Allow public insert access to businesses" ON businesses;
-CREATE POLICY "Allow public insert access to businesses" ON businesses FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Allow public update access to businesses" ON businesses;
-CREATE POLICY "Allow public update access to businesses" ON businesses FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Allow public delete access to businesses" ON businesses;
-CREATE POLICY "Allow public delete access to businesses" ON businesses FOR DELETE USING (true);
-
-
--- Policies for 'clients' table
-DROP POLICY IF EXISTS "Allow public read access to clients" ON clients;
-CREATE POLICY "Allow public read access to clients" ON clients FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Allow public insert access to clients" ON clients;
-CREATE POLICY "Allow public insert access to clients" ON clients FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Allow public update access to clients" ON clients;
-CREATE POLICY "Allow public update access to clients" ON clients FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Allow public delete access to clients" ON clients;
-CREATE POLICY "Allow public delete access to clients" ON clients FOR DELETE USING (true);
-
-
--- Policies for 'services' table
-DROP POLICY IF EXISTS "Allow public read access to services" ON services;
-CREATE POLICY "Allow public read access to services" ON services FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Allow public insert access to services" ON services;
-CREATE POLICY "Allow public insert access to services" ON services FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Allow public update access to services" ON services;
-CREATE POLICY "Allow public update access to services" ON services FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Allow public delete access to services" ON services;
-CREATE POLICY "Allow public delete access to services" ON services FOR DELETE USING (true);
+DROP POLICY IF EXISTS "Allow public read access" ON services;
+CREATE POLICY "Allow public read access" ON services FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow authenticated users to insert" ON services;
+CREATE POLICY "Allow authenticated users to insert" ON services FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+DROP POLICY IF EXISTS "Allow authenticated users to update" ON services;
+CREATE POLICY "Allow authenticated users to update" ON services FOR UPDATE USING (auth.role() = 'authenticated');
+DROP POLICY IF EXISTS "Allow authenticated users to delete" ON services;
+CREATE POLICY "Allow authenticated users to delete" ON services FOR DELETE USING (auth.role() = 'authenticated');
