@@ -10,9 +10,9 @@ import {
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { type Client } from "@/lib/data"
-import { PlusCircle, MoreHorizontal, Mail, Phone, Edit, Trash2 } from "lucide-react"
+import { PlusCircle, MoreHorizontal, Mail, Phone, Edit, Trash2, Search } from "lucide-react"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -244,6 +244,8 @@ function ClientCard({ client, onEdit, onDelete }: { client: Client, onEdit: (cli
 export default function ClientsPage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
   const { toast } = useToast();
 
   async function fetchClients() {
@@ -258,6 +260,21 @@ export default function ClientsPage() {
   useEffect(() => {
     fetchClients();
   }, []);
+
+  const filteredClients = useMemo(() => {
+    return clients.filter(client => {
+      const searchLower = searchTerm.toLowerCase();
+      const matchesSearch = 
+        client.name.toLowerCase().includes(searchLower) ||
+        client.email.toLowerCase().includes(searchLower) ||
+        (client.notes && client.notes.toLowerCase().includes(searchLower)) ||
+        (client.requirements && client.requirements.toLowerCase().includes(searchLower));
+
+      const matchesStatus = statusFilter === 'All' || client.status === statusFilter;
+      
+      return matchesSearch && matchesStatus;
+    });
+  }, [clients, searchTerm, statusFilter]);
 
 
   const handleAddClient = async (client: Omit<Client, 'id' | 'created_at'>) => {
@@ -309,17 +326,44 @@ export default function ClientsPage() {
             </DialogContent>
         </Dialog>
       </div>
+
+      <div className="flex items-center gap-4">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input 
+            placeholder="Search clients..."
+            className="pl-10"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="All">All Statuses</SelectItem>
+            <SelectItem value="Interested">Interested</SelectItem>
+            <SelectItem value="Not Interested">Not Interested</SelectItem>
+            <SelectItem value="Neutral">Neutral</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
       
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {clients.map((client) => (
+        {filteredClients.map((client) => (
             <ClientCard key={client.id} client={client} onEdit={handleEditClient} onDelete={handleDeleteClient} />
         ))}
       </div>
-       {clients.length === 0 && (
-         <Card className="flex flex-col items-center justify-center py-12">
-            <CardHeader>
+       {filteredClients.length === 0 && (
+         <Card className="flex flex-col items-center justify-center py-12 col-span-full">
+            <CardHeader className="text-center">
                 <CardTitle>No clients found</CardTitle>
-                <CardDescription>Click "Add Client" to get started.</CardDescription>
+                <CardDescription>
+                    {searchTerm || statusFilter !== 'All' 
+                        ? "No clients match your search criteria." 
+                        : 'Click "Add Client" to get started.'}
+                </CardDescription>
             </CardHeader>
          </Card>
       )}
