@@ -246,6 +246,8 @@ export default function ClientsPage() {
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(6);
   const { toast } = useToast();
 
   async function fetchClients() {
@@ -275,6 +277,21 @@ export default function ClientsPage() {
       return matchesSearch && matchesStatus;
     });
   }, [clients, searchTerm, statusFilter]);
+
+  const paginatedClients = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredClients.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredClients, currentPage, itemsPerPage]);
+
+  const totalPages = useMemo(() => {
+    return Math.ceil(filteredClients.length / itemsPerPage);
+  }, [filteredClients, itemsPerPage]);
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage > 0 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
 
 
   const handleAddClient = async (client: Omit<Client, 'id' | 'created_at'>) => {
@@ -334,10 +351,10 @@ export default function ClientsPage() {
             placeholder="Search clients..."
             className="pl-10"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
           />
         </div>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
+        <Select value={statusFilter} onValueChange={(value) => { setStatusFilter(value); setCurrentPage(1); }}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Filter by status" />
           </SelectTrigger>
@@ -351,7 +368,7 @@ export default function ClientsPage() {
       </div>
       
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {filteredClients.map((client) => (
+        {paginatedClients.map((client) => (
             <ClientCard key={client.id} client={client} onEdit={handleEditClient} onDelete={handleDeleteClient} />
         ))}
       </div>
@@ -366,6 +383,30 @@ export default function ClientsPage() {
                 </CardDescription>
             </CardHeader>
          </Card>
+      )}
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between">
+            <div className="text-sm text-muted-foreground">
+                Showing {paginatedClients.length} of {filteredClients.length} results. Page {currentPage} of {totalPages}.
+            </div>
+            <div className="flex items-center gap-2">
+                <Button 
+                    variant="outline" 
+                    onClick={() => handlePageChange(currentPage - 1)} 
+                    disabled={currentPage === 1}
+                >
+                    Previous
+                </Button>
+                <Button 
+                    variant="outline" 
+                    onClick={() => handlePageChange(currentPage + 1)} 
+                    disabled={currentPage === totalPages}
+                >
+                    Next
+                </Button>
+            </div>
+        </div>
       )}
     </div>
   )
